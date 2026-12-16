@@ -3,7 +3,7 @@ description: Setup Swift
 runs:
   using: "composite"
   steps:
-    - uses: actions/cache@v6
+    - uses: actions/cache@v6.1.0
       with:
         path: |
           .build
@@ -19,9 +19,10 @@ runs:
     - name: Select Xcode
       shell: bash
       run: |
-        # renovate-xcodereleases: runs-on=macos-26
-        sudo xcode-select --switch "/Applications/Xcode_26.6.app"
-    - name: Show Swift version
+        # renovate-xcodereleases: runs-on=xcode-27
+        sudo xcode-select --switch "/Applications/Xcode_27.2.app"
+    - name: Show toolchain versions
       shell: bash
       run: |
         swift --version
+        xcodebuild -version

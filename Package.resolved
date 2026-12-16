@@ -1,13 +1,13 @@
 {
-  "originHash" : "b720f86cb8aa4db663d3f5fffbfb0997e73a297a918a556d36e8299abcddb4b6",
+  "originHash" : "622ba340340ffc82fcd296c50b3711a8f05e82911d6cef4b5224cf9eaa57870a",
   "pins" : [
     {
-      "identity" : "openapikit",
+      "identity" : "forma",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/mattpolzin/OpenAPIKit",
+      "location" : "https://github.com/swiftty/Forma",
       "state" : {
-        "revision" : "2cabbac1d08b25c5d22960cc9554f7960a3824cf",
-        "version" : "7.0.0"
+        "revision" : "2bfc900ec2e8d65b294c9f28b6e8cef442ab28eb",
+        "version" : "0.2.0"
       }
     },
     {
@@ -20,12 +20,21 @@
       }
     },
     {
-      "identity" : "swiftlintbinary",
+      "identity" : "swift-format-plugin",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/swiftty/SwiftLintBinary.git",
+      "location" : "https://github.com/swiftty/swift-format-plugin",
       "state" : {
-        "revision" : "5e022c62218c2e9edd740067a3ad0ffbe8cf694e",
-        "version" : "0.65.1"
+        "revision" : "962d1a34765c0eff20a4a13d6e6c1128c20c61c5",
+        "version" : "1.0.0"
+      }
+    },
+    {
+      "identity" : "swift-syntax",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swiftlang/swift-syntax",
+      "state" : {
+        "revision" : "050f1a346fbbac0ca2cfb15a95274f7bd1cf0ccf",
+        "version" : "604.0.0"
       }
     }
   ],

@@ -1,0 +1,39 @@
+name: Setup Fixtures
+description: Setup Fixtures
+
+outputs:
+  api_version:
+    description: The API version of the OpenAPI specification.
+    value: ${{ steps.openapi_spec.outputs.api_version }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Check openapi spec
+      id: cache
+      uses: actions/cache@v6.1.0
+      with:
+        path: |
+          tmp/openapi.oas.json
+        key: openapi.oas.json-${{ hashFiles('Tests/OpenAPISchemaTests/OpenAPIDocumentTests.swift') }}
+    - name: Download openapi spec
+      if: steps.cache.outputs.cache-hit != 'true'
+      id: openapi_spec
+      shell: bash
+      run: |
+        mkdir tmp
+        cd tmp
+        curl "https://developer.apple.com/sample-code/app-store-connect/app-store-connect-openapi-specification.zip" -o app-store-connect-openapi-specification.zip
+        unzip app-store-connect-openapi-specification.zip
+        mv *.json openapi.oas.json
+        API_VERSION=$(cat openapi.oas.json | jq -r .info.version)
+        echo $API_VERSION
+        echo "api_version=$API_VERSION" >> $GITHUB_OUTPUT
+
+        cd ..
+    - name: Replace openapi spec
+      shell: bash
+      run: |
+        rm -rf Tests/OpenAPISchemaTests/Fixtures/openapi.oas.json
+        mkdir -p Tests/OpenAPISchemaTests/Fixtures
+        cp tmp/openapi.oas.json Tests/OpenAPISchemaTests/Fixtures/openapi.oas.json
