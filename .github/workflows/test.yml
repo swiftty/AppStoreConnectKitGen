@@ -1,35 +1,44 @@
-name: test
+name: checks
 
 on:
-  pull_request:
-    types: [opened, synchronize]
   push:
-    branches:
-      - main
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  check-generated-code:
-    runs-on: macos-26
+  test:
+    runs-on: xcode-27
     steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
+      - uses: actions/checkout@v7.0.1
+      - uses: $/.github/actions/setup
+      - uses: $/.github/actions/fixtures
+      - name: Run tests
+        run: swift test
+
+  check-generated-code:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: $/.github/actions/setup
+      - uses: $/.github/actions/fixtures
+      - name: Build
+        run: swift build -c release
+      - name: Generate assignment.json
+        run: |
+          ./.build/release/moduleclassifier tmp/openapi.oas.json \
+            --sections sections.json \
+            --modules modules.json \
+            --overrides overrides.json \
+            --output assignment.json
+      - name: Generate sources
+        run: |
+          ./.build/release/asckitgen generate tmp/openapi.oas.json \
+            --assignment assignment.json \
+            --output GeneratedProject
       - run: |
-          mkdir tmp
-          cd tmp
-          curl "https://developer.apple.com/sample-code/app-store-connect/app-store-connect-openapi-specification.zip" -o app-store-connect-openapi-specification.zip
-          unzip app-store-connect-openapi-specification.zip
-          mv *.json openapi.oas.json
-          cd ..
-      - run: |
-          mkdir GeneratedProject
-          cd GeneratedProject
-          swift package init
-          cd ..
-      - run: |
-          swift build -c release
-          ./.build/release/appstoreconnectgen -h
-          ./.build/release/appstoreconnectgen --open-api-path tmp/openapi.oas.json --output GeneratedProject/Sources/GeneratedProject/generated
-      - run: |
-          cp Template/* GeneratedProject/Sources/GeneratedProject
           cd GeneratedProject
           swift build

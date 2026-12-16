@@ -1,0 +1,10 @@
+{
+  "overrides": {
+    "/v1/subscriptions/{id}/relationships/winbackoffers": "AppStoreConnectKit_Subscriptions",
+    "/v1/subscriptions/{id}/winbackoffers": "AppStoreConnectKit_Subscriptions",
+    "/v1/winbackoffers": "AppStoreConnectKit_Subscriptions",
+    "/v1/winbackoffers/{id}": "AppStoreConnectKit_Subscriptions",
+    "/v1/winbackoffers/{id}/prices": "AppStoreConnectKit_Subscriptions",
+    "/v1/winbackoffers/{id}/relationships/prices": "AppStoreConnectKit_Subscriptions"
+  }
+}

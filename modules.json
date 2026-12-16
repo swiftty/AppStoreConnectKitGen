@@ -1,0 +1,95 @@
+{
+  "modules": [
+    {
+      "name": "AppStoreConnectKit_AlternativeDistribution",
+      "sections": ["Alternative App Distribution"]
+    },
+    {
+      "name": "AppStoreConnectKit_AppAssets",
+      "sections": [
+        "App Store/App Asset Library",
+        "App Store/Apple-hosted background assets"
+      ]
+    },
+    {
+      "name": "AppStoreConnectKit_AppClips",
+      "sections": ["App Store/App Clips"]
+    },
+    {
+      "name": "AppStoreConnectKit_Apps",
+      "sections": [
+        "App Store/Apps and App Metadata",
+        "App Store/Android to iOS app mapping",
+        "App Store/Featuring Nominations",
+        "App Store/App Pricing and Availability"
+      ]
+    },
+    {
+      "name": "AppStoreConnectKit_AppStoreVersions",
+      "sections": [
+        "App Store/App Store Version Experiments",
+        "App Store/App Store Publishing"
+      ]
+    },
+    {
+      "name": "AppStoreConnectKit_Builds",
+      "sections": ["App Store/Builds"]
+    },
+    {
+      "name": "AppStoreConnectKit_CustomerReviews",
+      "sections": ["App Store/Customer Reviews and Responses"]
+    },
+    {
+      "name": "AppStoreConnectKit_GameCenter",
+      "sections": ["Game Center"]
+    },
+    {
+      "name": "AppStoreConnectKit_InAppPurchases",
+      "sections": [
+        "App Store/In-App Purchases and Subscriptions/Managing In-App Purchases",
+        "App Store/In-App Purchases and Subscriptions/Managing In-App Purchase Offer Codes",
+        "App Store/In-App Purchases and Subscriptions/Submitting In-App Purchases for App Review",
+        "App Store/In-App Purchases and Subscriptions/Managing Promoted Purchases"
+      ]
+    },
+    {
+      "name": "AppStoreConnectKit_Provisioning",
+      "sections": ["Provisioning"]
+    },
+    {
+      "name": "AppStoreConnectKit_Reporting",
+      "sections": ["Reporting"]
+    },
+    {
+      "name": "AppStoreConnectKit_ReviewSubmissions",
+      "sections": ["App Store/App Store Review Submissions"]
+    },
+    {
+      "name": "AppStoreConnectKit_Subscriptions",
+      "sections": [
+        "App Store/In-App Purchases and Subscriptions/Managing Auto-Renewable Subscriptions",
+        "App Store/In-App Purchases and Subscriptions/Managing retention messaging",
+        "App Store/In-App Purchases and Subscriptions/Managing Subscription Offers",
+        "App Store/In-App Purchases and Subscriptions/Managing Subscription Groups",
+        "App Store/In-App Purchases and Subscriptions/Managing Subscription Submissions",
+        "App Store/In-App Purchases and Subscriptions/Submitting Subscriptions and Groups for App Review"
+      ]
+    },
+    {
+      "name": "AppStoreConnectKit_TestFlight",
+      "sections": ["TestFlight"]
+    },
+    {
+      "name": "AppStoreConnectKit_UsersAndAccess",
+      "sections": ["Users and Access"]
+    },
+    {
+      "name": "AppStoreConnectKit_Webhooks",
+      "sections": ["Webhooks"]
+    },
+    {
+      "name": "AppStoreConnectKit_XcodeCloud",
+      "sections": ["Xcode Cloud"]
+    }
+  ]
+}

@@ -1,13 +1,19 @@
 .DS_Store
 /.build
+/.swiftpm
 /Packages
 xcuserdata/
 DerivedData/
 .swiftpm/configuration/registries.json
 .swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
-.swiftpm
 .netrc
 
-.vscode
+/.vscode
 
+# generated files
+/assignment.json
+/sections.json
+
+# openapi.oas.json
+/Tests/OpenAPISchemaTests/Fixtures/openapi.oas.json
 /GeneratedProject
