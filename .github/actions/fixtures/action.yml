@@ -6,6 +6,10 @@ outputs:
     description: The API version of the OpenAPI specification.
     value: ${{ steps.openapi_spec.outputs.api_version }}
 
+  cache_hit:
+    description: Whether the OpenAPI specification was retrieved from cache.
+    value: ${{ steps.cache.outputs.cache-hit }}
+
 runs:
   using: "composite"
   steps:
