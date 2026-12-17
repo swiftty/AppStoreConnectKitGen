@@ -52,9 +52,11 @@ jobs:
             --output assignment.json
       - name: Generate sources
         run: |
-          # Sources are fully generated, so drop them first to remove the files
-          # of modules that no longer exist.
-          rm -rf AppStoreConnectKit/Sources
+          # Generated sources are fully rewritten, so drop them first to remove
+          # the files of modules that no longer exist. AppStoreConnectToken is
+          # hand-written and must be kept.
+          rm -rf AppStoreConnectKit/Sources/AppStoreConnectKit \
+            AppStoreConnectKit/Sources/AppStoreConnectKit_*
           ./.build/release/asckitgen generate tmp/openapi.oas.json \
             --assignment assignment.json \
             --output AppStoreConnectKit
