@@ -246,6 +246,8 @@ private func writeEndpoints(
     print("Wrote \(interfaceURL.lastPathComponent) to \(EndpointInterface.module.name)")
     let relationURL = try RelationInterface.write(to: output)
     print("Wrote \(relationURL.lastPathComponent) to \(RelationInterface.module.name)")
+    let uploadURL = try AssetUploadInterface.write(to: output, baseURL: baseURL)
+    print("Wrote \(uploadURL.lastPathComponent) to \(AssetUploadInterface.module.name)")
 }
 
 /// The modules that endpoint files are generated into.
