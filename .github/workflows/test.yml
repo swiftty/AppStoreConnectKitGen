@@ -36,13 +36,9 @@ jobs:
             --output assignment.json
       - name: Generate sources
         run: |
-          # The bundled template declares the deployment repository's test
-          # targets, whose sources do not exist here. Build with a plain
-          # manifest instead.
           ./.build/release/asckitgen generate tmp/openapi.oas.json \
             --assignment assignment.json \
-            --output GeneratedProject \
-            --template .github/Package.plain.template.swift
+            --output AppStoreConnectKit
       - run: |
-          cd GeneratedProject
+          cd AppStoreConnectKit
           swift build

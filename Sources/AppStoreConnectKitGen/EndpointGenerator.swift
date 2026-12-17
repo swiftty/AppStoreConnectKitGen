@@ -188,6 +188,10 @@ public struct EndpointGenerator {
         if ownModule != .appStoreConnectKitCore {
             modules.insert(GeneratedModule.appStoreConnectKitCore.name)
         }
+        // Every endpoint conforms to `Endpoint`, which the runtime module declares.
+        if ownModule != .appStoreConnectKitRuntime {
+            modules.insert(GeneratedModule.appStoreConnectKitRuntime.name)
+        }
         modules.remove(ownModule.name)
         return modules.sorted().map(GeneratedModule.init)
     }

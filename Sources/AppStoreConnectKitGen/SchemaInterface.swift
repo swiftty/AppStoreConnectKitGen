@@ -5,7 +5,7 @@ import SwiftSyntaxBuilder
 
 /// A Swift source file generated for one OpenAPI component schema.
 ///
-/// Like ``EndpointInterface`` the file is written through
+/// Like ``RuntimeSources`` the file is written through
 /// ``GeneratedModule``, so `SchemaInterface.write(to:)` places it at
 /// `<output>/Sources/<module>/<schema>.swift` using the module assigned in
 /// `assignment.json`.

@@ -28,7 +28,8 @@ jobs:
             AppStoreConnectKit
       - name: Clone AppStoreConnectKit
         run: |
-          git clone https://x-access-token:${{ steps.generate.outputs.token }}@github.com/swiftty/AppStoreConnectKit.git
+          mkdir -p tmp
+          git clone https://x-access-token:${{ steps.generate.outputs.token }}@github.com/swiftty/AppStoreConnectKit.git tmp/AppStoreConnectKit
       - name: Download openapi spec
         if: steps.fixtures.outputs.cache_hit == 'true'
         id: openapi_spec
@@ -53,17 +54,27 @@ jobs:
       - name: Generate sources
         run: |
           # Generated sources are fully rewritten, so drop them first to remove
-          # the files of modules that no longer exist. AppStoreConnectToken is
-          # hand-written and must be kept.
+          # the files of modules that no longer exist. The runtime sources are
+          # committed and are not generated.
           rm -rf AppStoreConnectKit/Sources/AppStoreConnectKit \
             AppStoreConnectKit/Sources/AppStoreConnectKit_*
           ./.build/release/asckitgen generate tmp/openapi.oas.json \
             --assignment assignment.json \
             --output AppStoreConnectKit
+      - name: Copy generated sources
+        run: |
+          # AppStoreConnectToken is hand-written and stays in the clone.
+          rm -rf tmp/AppStoreConnectKit/Sources/AppStoreConnectKit \
+            tmp/AppStoreConnectKit/Sources/AppStoreConnectKit_* \
+            tmp/AppStoreConnectKit/Sources/AppStoreConnectKitRuntime \
+            tmp/AppStoreConnectKit/Tests
+          cp AppStoreConnectKit/Package.swift tmp/AppStoreConnectKit/Package.swift
+          cp -R AppStoreConnectKit/Sources/. tmp/AppStoreConnectKit/Sources/
+          cp -R AppStoreConnectKit/Tests tmp/AppStoreConnectKit/Tests
       - name: Commit changes
         id: commit_changes
         run: |
-          cd AppStoreConnectKit
+          cd tmp/AppStoreConnectKit
 
           # https://qiita.com/thaim/items/3d1a4d09ec4a7d8844ce
           git config --local user.name "github-actions[bot]"
@@ -82,14 +93,14 @@ jobs:
       - name: Push branch
         if: steps.commit_changes.outputs.changed == 'true'
         run: |
-          cd AppStoreConnectKit
+          cd tmp/AppStoreConnectKit
           git push origin update-generated-code -f
       - name: Create pull request
         if: steps.commit_changes.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ steps.generate.outputs.token }}
         run: |
-          cd AppStoreConnectKit
+          cd tmp/AppStoreConnectKit
 
           existing=$(gh pr list --head update-generated-code --state open --json number --jq '.[0].number')
           if [ -n "$existing" ]; then

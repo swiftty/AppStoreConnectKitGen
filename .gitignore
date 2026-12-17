@@ -1,5 +1,5 @@
 .DS_Store
-/.build
+.build
 /.swiftpm
 /Packages
 xcuserdata/
@@ -13,6 +13,13 @@ DerivedData/
 # generated files
 /assignment.json
 /sections.json
+
+AppStoreConnectKit/*
+!AppStoreConnectKit/Sources
+AppStoreConnectKit/Sources/*
+!AppStoreConnectKit/Sources/AppStoreConnectKitRuntime
+!AppStoreConnectKit/Sources/AppStoreConnectToken
+!AppStoreConnectKit/Tests
 
 # openapi.oas.json
 /Tests/OpenAPISchemaTests/Fixtures/openapi.oas.json

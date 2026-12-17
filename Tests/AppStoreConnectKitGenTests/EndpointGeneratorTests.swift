@@ -39,7 +39,7 @@ struct EndpointGeneratorTests {
         #expect(file.method == "GET")
         #expect(file.path == "/v1/accessibilityDeclarations/{id}")
         #expect(file.module == GeneratedModule("AppStoreConnectKit_Apps"))
-        #expect(file.imports.map(\.name) == ["AppStoreConnectKit_Core"])
+        #expect(file.imports.map(\.name) == ["AppStoreConnectKitRuntime", "AppStoreConnectKit_Core"])
         #expect(file.fileName == "AccessibilityDeclarationsGetInstance.swift")
 
         let source = file.render()
@@ -153,6 +153,7 @@ struct EndpointGeneratorTests {
         #if canImport(FoundationNetworking)
         import FoundationNetworking
         #endif
+        import AppStoreConnectKitRuntime
         import AppStoreConnectKit_Core
 
         public struct ActorsGetCollection: Endpoint {
