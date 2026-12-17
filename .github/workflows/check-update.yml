@@ -66,9 +66,11 @@ jobs:
           # AppStoreConnectToken is hand-written and stays in the clone.
           rm -rf tmp/AppStoreConnectKit/Sources/AppStoreConnectKit \
             tmp/AppStoreConnectKit/Sources/AppStoreConnectKit_* \
-            tmp/AppStoreConnectKit/Sources/AppStoreConnectKitRuntime
+            tmp/AppStoreConnectKit/Sources/AppStoreConnectKitRuntime \
+            tmp/AppStoreConnectKit/Tests
           cp AppStoreConnectKit/Package.swift tmp/AppStoreConnectKit/Package.swift
           cp -R AppStoreConnectKit/Sources/. tmp/AppStoreConnectKit/Sources/
+          cp -R AppStoreConnectKit/Tests tmp/AppStoreConnectKit/Tests
       - name: Commit changes
         id: commit_changes
         run: |
