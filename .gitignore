@@ -19,6 +19,7 @@ AppStoreConnectKit/*
 AppStoreConnectKit/Sources/*
 !AppStoreConnectKit/Sources/AppStoreConnectKitRuntime
 !AppStoreConnectKit/Sources/AppStoreConnectToken
+!AppStoreConnectKit/Tests
 
 # openapi.oas.json
 /Tests/OpenAPISchemaTests/Fixtures/openapi.oas.json
