@@ -166,8 +166,10 @@ package struct SchemaMapper {
         switch schema.type {
         case "string":
             switch schema.format {
-            case "uri", "uri-reference":
+            case "uri":
                 return SchemaMapping(type: .url, declaration: nil, declarationName: nil)
+            case "uri-reference":
+                return SchemaMapping(type: .link, declaration: nil, declarationName: nil)
             case "binary":
                 return SchemaMapping(type: .data, declaration: nil, declarationName: nil)
             default:

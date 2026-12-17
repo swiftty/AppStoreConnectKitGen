@@ -13,6 +13,7 @@ struct SwiftTypeTests {
         #expect(SwiftType.data.syntax.description == "Data")
         #expect(SwiftType.any.syntax.description == "Data")
         #expect(SwiftType.url.syntax.description == "URL")
+        #expect(SwiftType.link.syntax.description == "Link")
     }
 
     @Test
@@ -39,5 +40,6 @@ struct SwiftTypeTests {
         #expect(SwiftType.reference("AlternativeDistributionPackage").caseName == "alternativeDistributionPackage")
         #expect(SwiftType.array(.string).caseName == "values")
         #expect(SwiftType.optional(.integer).caseName == "integer")
+        #expect(SwiftType.link.caseName == "link")
     }
 }

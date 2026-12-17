@@ -1,3 +1,4 @@
+import Forma
 import Foundation
 import OpenAPISchema
 import Testing
@@ -41,6 +42,42 @@ struct SchemaGeneratorTests {
         let platform = try String(contentsOf: coreFile("Platform", in: output), encoding: .utf8)
         #expect(platform.hasPrefix("import Foundation\n\n"))
         #expect(!platform.contains("import AppStoreConnectKit_"))
+    }
+
+    @Test
+    func importsCoreForLink() throws {
+        let document = try Forma::JSONDecoder().decode(
+            OpenAPIDocument.self,
+            from: Data(
+                """
+                {
+                  "openapi": "3.0.1",
+                  "info": { "title": "Links", "version": "1.0.0" },
+                  "components": {
+                    "schemas": {
+                      "Resource": {
+                        "type": "object",
+                        "properties": {
+                          "next": { "type": "string", "format": "uri-reference" }
+                        }
+                      }
+                    }
+                  }
+                }
+                """.utf8
+            )
+        )
+        let assignments = SchemaAssignments(schemas: [
+            "Resource": SchemaAssignments.Assignment(module: "AppStoreConnectKit_Apps"),
+        ])
+
+        let interface = try #require(
+            try SchemaGenerator(document: document, assignments: assignments).interfaces().first
+        )
+
+        #expect(interface.imports.map(\.name) == ["AppStoreConnectKit_Core"])
+        #expect(interface.render().contains("import AppStoreConnectKit_Core\n"))
+        #expect(interface.render().contains("public var next: Link?"))
     }
 
     @Test
