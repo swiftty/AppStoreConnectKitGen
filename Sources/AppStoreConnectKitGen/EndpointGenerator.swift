@@ -1028,20 +1028,6 @@ func inheritanceClause(_ names: [String]) -> InheritanceClauseSyntax {
     )
 }
 
-private func documentationTrivia(_ documentation: String?) -> Trivia {
-    guard let documentation, !documentation.isEmpty else {
-        return Trivia()
-    }
-    return
-        documentation
-        .components(separatedBy: "\n")
-        .reduce(Trivia()) { result, line in
-            result
-                + .docLineComment(line.isEmpty ? "///" : "/// \(line)")
-                + .newlines(1)
-        }
-}
-
 /// A Swift string literal containing `value`.
 private func swiftStringLiteral(_ value: String) -> String {
     var escaped = ""
