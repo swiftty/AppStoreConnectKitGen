@@ -202,6 +202,7 @@ private func writeSchemas(
 
     let umbrella = AppStoreConnectKitInterface(
         modules: interfaces.map(\.module) + pathModules(from: pathAssignments)
+            + [.appStoreConnectKitRuntime]
     )
     let umbrellaURL = try umbrella.write(to: output)
     print("Wrote \(umbrellaURL.lastPathComponent) re-exporting \(umbrella.orderedModules.count) modules")
@@ -238,16 +239,6 @@ private func writeEndpoints(
     for (module, count) in counts.sorted(by: { $0.key < $1.key }) {
         print("  \(module): \(count)")
     }
-
-    let baseURL =
-        document.servers?.first.flatMap { URL(string: $0.url) }
-        ?? EndpointInterface.defaultBaseURL
-    let interfaceURL = try EndpointInterface.write(to: output, baseURL: baseURL)
-    print("Wrote \(interfaceURL.lastPathComponent) to \(EndpointInterface.module.name)")
-    let relationURL = try RelationInterface.write(to: output)
-    print("Wrote \(relationURL.lastPathComponent) to \(RelationInterface.module.name)")
-    let uploadURL = try AssetUploadInterface.write(to: output, baseURL: baseURL)
-    print("Wrote \(uploadURL.lastPathComponent) to \(AssetUploadInterface.module.name)")
 }
 
 /// The modules that endpoint files are generated into.
@@ -268,10 +259,19 @@ private func packageModules(
     }
     for module in pathModules(from: pathAssignments) {
         dependencies[module.name] = dependencies[module.name] ?? []
+        // Endpoints conform to `Endpoint`, declared by the runtime module.
+        dependencies[module.name, default: []].insert(GeneratedModule.appStoreConnectKitRuntime.name)
     }
-    // Every module also ships endpoints, which import the core module that
-    // declares the `Endpoint` protocol.
-    for name in dependencies.keys where name != GeneratedModule.appStoreConnectKitCore.name {
+    // The runtime module ships the `Endpoint` protocol and other fixed sources,
+    // and imports the core module that declares the shared schemas.
+    dependencies[GeneratedModule.appStoreConnectKitRuntime.name, default: []].insert(
+        GeneratedModule.appStoreConnectKitCore.name
+    )
+    // Every module also ships endpoints, which import the core module for schemas.
+    for name in dependencies.keys
+    where name != GeneratedModule.appStoreConnectKitCore.name
+        && name != GeneratedModule.appStoreConnectKitRuntime.name
+    {
         dependencies[name, default: []].insert(GeneratedModule.appStoreConnectKitCore.name)
     }
     return dependencies.map { name, imports in

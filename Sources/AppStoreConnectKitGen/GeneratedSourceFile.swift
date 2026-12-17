@@ -14,6 +14,9 @@ public struct GeneratedModule: Sendable, Hashable {
 
     /// The core module of AppStoreConnectKit.
     public static let appStoreConnectKitCore = GeneratedModule("AppStoreConnectKit_Core")
+
+    /// The module of the fixed runtime support sources.
+    public static let appStoreConnectKitRuntime = GeneratedModule("AppStoreConnectKitRuntime")
 }
 
 extension GeneratedModule {
