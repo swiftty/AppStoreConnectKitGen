@@ -21,14 +21,20 @@ package.products += [
     )
 ]
 
+var dependencies: [Package.Dependency] = []
 var cryptoProducts: [Target.Dependency] = []
 
 #if canImport(CryptoKit)
 #else
+dependencies = [
+    .package(name: "swift-crypto", url: "https://github.com/apple/swift-crypto.git", from: "5.3.0")
+]
 cryptoProducts = [
     .product(name: "Crypto", package: "swift-crypto", condition: .when(platforms: [.linux, .windows]))
 ]
 #endif
+
+package.dependencies += dependencies
 
 package.targets += [
     .testTarget(
