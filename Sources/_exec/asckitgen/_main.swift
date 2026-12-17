@@ -193,6 +193,9 @@ private func writeSchemas(
         print("  \(module): \(count)")
     }
 
+    let linkURL = try LinkInterface.write(to: output)
+    print("Wrote \(linkURL.lastPathComponent) to \(LinkInterface.module.name)")
+
     let manifest = PackageManifest(
         template: try loadTemplate(at: packageTemplate),
         modules: packageModules(from: interfaces, pathAssignments: pathAssignments),

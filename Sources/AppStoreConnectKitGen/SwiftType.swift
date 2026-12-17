@@ -13,8 +13,10 @@ public indirect enum SwiftType: Hashable, Sendable {
     case boolean
     /// `Data`, used for binary payloads and unconstrained schemas.
     case data
-    /// `URL`, used for `uri` and `uri-reference` strings.
+    /// `URL`, used for `uri` strings.
     case url
+    /// `Link`, used for `uri-reference` strings such as `response.links.next`.
+    case link
     /// A schema without constraints, rendered as `Data`.
     case any
     /// A named type declared for a component schema or a nested object.
@@ -41,6 +43,8 @@ public indirect enum SwiftType: Hashable, Sendable {
             TypeSyntax("Data")
         case .url:
             TypeSyntax("URL")
+        case .link:
+            TypeSyntax("Link")
         case .reference(let name):
             TypeSyntax(IdentifierTypeSyntax(name: .identifier(SwiftName.escaped(name))))
         case .array(let element):
@@ -91,6 +95,7 @@ public indirect enum SwiftType: Hashable, Sendable {
         case .boolean: "boolean"
         case .data, .any: "data"
         case .url: "url"
+        case .link: "link"
         case .reference(let name):
             SwiftName.lowerCamelCased(String(name.filter { $0 != "`" }))
         case .array, .dictionary: "values"

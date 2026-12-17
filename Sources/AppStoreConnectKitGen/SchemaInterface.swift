@@ -129,6 +129,10 @@ public struct SchemaGenerator {
         var visited: Set<String> = []
         var pending: [OpenAPIDocument.Schema] = [schema]
         while let current = pending.popLast() {
+            // `Link` is declared in the core module.
+            if SchemaReferences.usesLink(in: current) {
+                modules.insert(GeneratedModule.appStoreConnectKitCore.name)
+            }
             for name in SchemaReferences.names(in: current) where visited.insert(name).inserted {
                 if let module = assignments.schemas[name]?.module {
                     modules.insert(module)
@@ -280,28 +284,39 @@ enum SchemaReferences {
     /// The names referenced by `schema` at any depth.
     static func names(in schema: OpenAPIDocument.Schema) -> Set<String> {
         var names: Set<String> = []
-        collect(from: schema, into: &names)
+        _ = collect(from: schema, into: &names)
         return names
     }
 
-    private static func collect(from schema: OpenAPIDocument.Schema, into names: inout Set<String>) {
+    /// Whether `schema` contains a `uri-reference` string, which maps to
+    /// `Link` in the core module.
+    static func usesLink(in schema: OpenAPIDocument.Schema) -> Bool {
+        var names: Set<String> = []
+        return collect(from: schema, into: &names)
+    }
+
+    /// Collects the referenced names and reports whether a `Link` is used.
+    @discardableResult
+    private static func collect(from schema: OpenAPIDocument.Schema, into names: inout Set<String>) -> Bool {
+        var usesLink = schema.format == "uri-reference"
         if let reference = schema.ref, let name = SchemaMapper.schemaName(from: reference) {
             names.insert(name)
         }
         for (_, property) in schema.properties ?? [:] {
-            collect(from: property, into: &names)
+            usesLink = collect(from: property, into: &names) || usesLink
         }
         if let items = schema.items {
-            collect(from: items, into: &names)
+            usesLink = collect(from: items, into: &names) || usesLink
         }
         if let additionalProperties = schema.additionalProperties {
-            collect(from: additionalProperties, into: &names)
+            usesLink = collect(from: additionalProperties, into: &names) || usesLink
         }
         if let not = schema.not {
-            collect(from: not, into: &names)
+            usesLink = collect(from: not, into: &names) || usesLink
         }
         for composed in (schema.allOf ?? []) + (schema.oneOf ?? []) + (schema.anyOf ?? []) {
-            collect(from: composed, into: &names)
+            usesLink = collect(from: composed, into: &names) || usesLink
         }
+        return usesLink
     }
 }

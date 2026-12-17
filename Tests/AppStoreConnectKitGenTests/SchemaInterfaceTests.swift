@@ -63,9 +63,23 @@ struct SchemaInterfaceTests {
     func escapesReservedPropertyNames() {
         let source = render("DocumentLinks")
 
-        #expect(source.contains("public var `self`: URL"))
-        #expect(source.contains("public init(self _self: URL)"))
+        #expect(source.contains("public var `self`: Link"))
+        #expect(source.contains("public init(self _self: Link)"))
         #expect(source.contains("self.`self` = _self"))
+    }
+
+    @Test
+    func mapsUriReferencesToLink() {
+        let source = render("PagedDocumentLinks")
+
+        #expect(source.contains("public var `self`: Link"))
+        #expect(source.contains("public var first: Link?"))
+        #expect(source.contains("public var next: Link?"))
+    }
+
+    @Test
+    func mapsUrisToURL() {
+        #expect(render("App").contains("public var accessibilityUrl: URL?"))
     }
 
     @Test
