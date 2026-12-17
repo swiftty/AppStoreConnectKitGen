@@ -1,4 +1,5 @@
 import Foundation
+import Forma
 import OpenAPISchema
 import Testing
 @testable import AppStoreConnectKitGen
@@ -6,7 +7,10 @@ import Testing
 @Suite
 struct SchemaInterfaceTests {
     private func render(_ name: String) -> String {
-        let document = SchemaFixture.document()
+        render(name, in: SchemaFixture.document())
+    }
+
+    private func render(_ name: String, in document: OpenAPIDocument) -> String {
         guard let schema = SchemaFixture.schema(named: name, in: document) else {
             fatalError("missing fixture schema \(name)")
         }
@@ -16,6 +20,10 @@ struct SchemaInterfaceTests {
             document: document,
             module: .appStoreConnectKitCore,
         ).render()
+    }
+
+    private func decode(_ json: String) throws -> OpenAPIDocument {
+        try Forma::JSONDecoder().decode(OpenAPIDocument.self, from: Data(json.utf8))
     }
 
     @Test
@@ -112,6 +120,89 @@ struct SchemaInterfaceTests {
         #expect(nomination.contains("public var type: `Type`?"))
         #expect(!nomination.contains("public var type: `Type`? = ."))
     }
+
+    @Test
+    func documentsDescriptionsAsDocComments() throws {
+        let document = try decode(Self.descriptionsDocumentJSON)
+
+        let resource = render("Resource", in: document)
+        #expect(resource.contains("/// A resource.\npublic struct Resource"))
+        #expect(resource.contains("/// The resource id.\n    public var id: String"))
+        #expect(resource.contains("/// The states of the resource.\n    public var states: [States]?"))
+        #expect(resource.contains("/// A state.\n    public struct States"))
+
+        // A root that maps to a typealias documents the typealias.
+        #expect(
+            render("Values", in: document)
+                .contains("/// The values.\npublic typealias Values = [ValuesElement]")
+        )
+        #expect(
+            render("Lookup", in: document)
+                .contains("/// The lookup.\npublic typealias Lookup = [String: String]")
+        )
+        #expect(
+            render("ResourceAlias", in: document)
+                .contains("/// A resource alias.\npublic typealias ResourceAlias = Resource")
+        )
+
+        // A merged allOf keeps the composed schema's description.
+        #expect(render("Combined", in: document).contains("/// A combined resource.\npublic struct Combined"))
+
+        // oneOf members document their cases.
+        let payload = render("Payload", in: document)
+        #expect(payload.contains("/// The payload.\npublic enum Payload"))
+        #expect(payload.contains("/// A string payload.\n    case string(String)"))
+        #expect(payload.contains("/// An integer payload.\n    case integer(Int)"))
+    }
+
+    private static let descriptionsDocumentJSON = """
+        {
+          "openapi": "3.0.1",
+          "info": { "title": "Descriptions", "version": "1.0.0" },
+          "components": {
+            "schemas": {
+              "Resource": {
+                "type": "object",
+                "description": "A resource.",
+                "properties": {
+                  "id": { "type": "string", "description": "The resource id." },
+                  "states": {
+                    "type": "array",
+                    "description": "The states of the resource.",
+                    "items": { "type": "string", "enum": ["ON", "OFF"], "description": "A state." }
+                  }
+                },
+                "required": ["id"]
+              },
+              "Values": {
+                "type": "array",
+                "description": "The values.",
+                "items": { "type": "object", "properties": { "value": { "type": "string" } } }
+              },
+              "Lookup": {
+                "type": "object",
+                "description": "The lookup.",
+                "additionalProperties": { "type": "string" }
+              },
+              "Payload": {
+                "description": "The payload.",
+                "oneOf": [
+                  { "type": "string", "description": "A string payload." },
+                  { "type": "integer", "description": "An integer payload." }
+                ]
+              },
+              "ResourceAlias": {
+                "$ref": "#/components/schemas/Resource",
+                "description": "A resource alias."
+              },
+              "Combined": {
+                "description": "A combined resource.",
+                "allOf": [{ "$ref": "#/components/schemas/Resource" }]
+              }
+            }
+          }
+        }
+        """
 
     private static let expectedAccessibilityDeclarationSource = """
         import Foundation

@@ -70,8 +70,18 @@ package struct SchemaMapper {
     ///   declaration of a component schema. Array elements and dictionary
     ///   values of a root schema get a distinct name so they cannot collide
     ///   with the typealias that is emitted for the root.
-    package func map(_ schema: OpenAPIDocument.Schema, named name: String, isRoot: Bool = false) -> SchemaMapping {
-        var mapping = structuralMapping(schema, named: name, isRoot: isRoot)
+    package func map(
+        _ schema: OpenAPIDocument.Schema,
+        named name: String,
+        isRoot: Bool = false,
+        documentation: String? = nil,
+    ) -> SchemaMapping {
+        var mapping = structuralMapping(
+            schema,
+            named: name,
+            isRoot: isRoot,
+            documentation: documentation ?? schema.description,
+        )
         if schema.nullable == true {
             mapping.type = mapping.type.optionalized
         }
@@ -82,6 +92,7 @@ package struct SchemaMapper {
         _ schema: OpenAPIDocument.Schema,
         named name: String,
         isRoot: Bool,
+        documentation: String?,
     ) -> SchemaMapping {
         if let reference = schema.ref, let target = Self.schemaName(from: reference) {
             return SchemaMapping(type: .reference(target), declaration: nil, declarationName: nil)
@@ -93,10 +104,10 @@ package struct SchemaMapper {
                     properties: merged.properties,
                     required: merged.required,
                     named: name,
-                    documentation: schema.description,
+                    documentation: documentation,
                 )
             }
-            return map(allOf[0], named: name, isRoot: isRoot)
+            return map(allOf[0], named: name, isRoot: isRoot, documentation: documentation)
         }
 
         // A schema with properties is a struct even when it also carries a
@@ -106,23 +117,23 @@ package struct SchemaMapper {
                 properties: properties,
                 required: Set(schema.required ?? []),
                 named: name,
-                documentation: schema.description,
+                documentation: documentation,
             )
         }
 
         if let oneOf = schema.oneOf, !oneOf.isEmpty {
-            return oneOfMapping(members: oneOf, named: name, documentation: schema.description)
+            return oneOfMapping(members: oneOf, named: name, documentation: documentation)
         }
 
         if let anyOf = schema.anyOf, !anyOf.isEmpty {
             if anyOf.count == 1 {
-                return map(anyOf[0], named: name, isRoot: isRoot)
+                return map(anyOf[0], named: name, isRoot: isRoot, documentation: documentation)
             }
-            return oneOfMapping(members: anyOf, named: name, documentation: schema.description)
+            return oneOfMapping(members: anyOf, named: name, documentation: documentation)
         }
 
         if let values = schema.enumeration, !values.isEmpty {
-            return enumMapping(values: values, named: name, documentation: schema.description)
+            return enumMapping(values: values, named: name, documentation: documentation)
         }
 
         if schema.type == "object" || schema.type == nil {
@@ -338,6 +349,7 @@ package struct SchemaMapper {
                 Variant(
                     caseName: caseScope.unique(mapped.type.caseName),
                     type: mapped.type,
+                    documentation: member.description,
                 )
             )
             nested.append(contentsOf: mapped.hoisted)
@@ -658,7 +670,7 @@ extension SchemaMapper {
         documentation: String?,
     ) -> EnumDeclSyntax {
         var members: [DeclSyntax] = variants.map { variant in
-            DeclSyntax(
+            var declaration = DeclSyntax(
                 EnumCaseDeclSyntax {
                     EnumCaseElementSyntax(
                         name: .identifier(SwiftName.escaped(variant.caseName)),
@@ -670,6 +682,11 @@ extension SchemaMapper {
                     )
                 }
             )
+            declaration = declaration.with(
+                \.leadingTrivia,
+                documentationTrivia(variant.documentation) + declaration.leadingTrivia,
+            )
+            return declaration
         }
         members.append(decoderInitializer(variants: variants))
         members.append(encoderFunction(variants: variants))
@@ -741,20 +758,21 @@ extension SchemaMapper {
             }
         )
     }
+}
 
-    private func documentationTrivia(_ documentation: String?) -> Trivia {
-        guard let documentation, !documentation.isEmpty else {
-            return Trivia()
-        }
-        return
-            documentation
-            .components(separatedBy: "\n")
-            .reduce(Trivia()) { result, line in
-                result
-                    + .docLineComment(line.isEmpty ? "///" : "/// \(line)")
-                    + .newlines(1)
-            }
+/// The doc comment lines of `documentation`, e.g. `/// A resource.`.
+func documentationTrivia(_ documentation: String?) -> Trivia {
+    guard let documentation, !documentation.isEmpty else {
+        return Trivia()
     }
+    return
+        documentation
+        .components(separatedBy: "\n")
+        .reduce(Trivia()) { result, line in
+            result
+                + .docLineComment(line.isEmpty ? "///" : "/// \(line)")
+                + .newlines(1)
+        }
 }
 
 // MARK: - Supporting types
@@ -822,6 +840,8 @@ private struct StructProperty {
 private struct Variant {
     var caseName: String
     var type: SwiftType
+    /// The doc comment of the case, taken from the member schema's description.
+    var documentation: String?
 }
 
 /// The properties and required keys of a merged `allOf` object.

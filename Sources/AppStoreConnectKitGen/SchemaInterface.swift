@@ -171,10 +171,18 @@ struct SchemaSourceFileBuilder {
         if let declaration = mapping.declaration {
             declarations.append(declaration)
             if mapping.declarationName != name {
-                declarations.append(typealiasDeclaration(type: mapping.type))
+                let alias = typealiasDeclaration(
+                    type: mapping.type,
+                    documentation: schema.description,
+                )
+                declarations.append(
+                    alias.with(\.leadingTrivia, .newlines(2) + alias.leadingTrivia)
+                )
             }
         } else if mapping.type != .reference(name) {
-            declarations.append(typealiasDeclaration(type: mapping.type))
+            declarations.append(
+                typealiasDeclaration(type: mapping.type, documentation: schema.description)
+            )
         }
         if let root = mapping.declarationName {
             declarations.append(contentsOf: extensionDeclarations(for: mapping.nested, under: root))
@@ -205,14 +213,19 @@ struct SchemaSourceFileBuilder {
         )
     }
 
-    private func typealiasDeclaration(type: SwiftType) -> DeclSyntax {
-        DeclSyntax(
+    private func typealiasDeclaration(type: SwiftType, documentation: String?) -> DeclSyntax {
+        var declaration = DeclSyntax(
             TypeAliasDeclSyntax(
                 modifiers: [.publicModifier],
                 name: .identifier(SwiftName.escaped(name)),
                 initializer: TypeInitializerClauseSyntax(value: type.syntax),
             )
         )
+        declaration = declaration.with(
+            \.leadingTrivia,
+            documentationTrivia(documentation) + declaration.leadingTrivia,
+        )
+        return declaration
     }
 }
 
