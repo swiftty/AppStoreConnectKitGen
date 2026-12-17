@@ -14,8 +14,11 @@ DerivedData/
 /assignment.json
 /sections.json
 
-AppStoreConnectKit/
-!AppStoreConnectKit/Sources/AppStoreConnectRuntime
+AppStoreConnectKit/*
+!AppStoreConnectKit/Sources
+AppStoreConnectKit/Sources/*
+!AppStoreConnectKit/Sources/AppStoreConnectKitRuntime
+!AppStoreConnectKit/Sources/AppStoreConnectToken
 
 # openapi.oas.json
 /Tests/OpenAPISchemaTests/Fixtures/openapi.oas.json
