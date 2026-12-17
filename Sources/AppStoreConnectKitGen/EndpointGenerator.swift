@@ -412,6 +412,7 @@ struct EndpointMapper {
             body: body,
             responseType: response.typeText,
             responseCases: response.cases,
+            responses: response.responses,
             errorType: response.errorType,
             usesDecoder: response.usesDecoder,
             documentation: operation.description ?? operation.summary,
@@ -441,6 +442,7 @@ struct EndpointMapper {
         body: EndpointParameter?,
         responseType: String,
         responseCases: [(status: String, action: String)],
+        responses: [(status: String, description: String)],
         errorType: String?,
         usesDecoder: Bool,
         documentation: String?,
@@ -482,7 +484,12 @@ struct EndpointMapper {
         members.append(requestFunction(method: method, queryParameters: queryParameters, body: body))
         members.append(
             responseFunction(
-                responseType: responseType, cases: responseCases, errorType: errorType, usesDecoder: usesDecoder, )
+                responseType: responseType,
+                cases: responseCases,
+                responses: responses,
+                errorType: errorType,
+                usesDecoder: usesDecoder,
+            )
         )
         if let parametersDeclaration {
             members.append(parametersDeclaration)
@@ -666,6 +673,7 @@ struct EndpointMapper {
     private func responseFunction(
         responseType: String,
         cases: [(status: String, action: String)],
+        responses: [(status: String, description: String)],
         errorType: String?,
         usesDecoder: Bool,
     ) -> DeclSyntax {
@@ -700,7 +708,37 @@ struct EndpointMapper {
         }
         lines.append("}")
         lines.append("}")
-        return DeclSyntax("\(raw: lines.joined(separator: "\n"))")
+        var declaration = DeclSyntax("\(raw: lines.joined(separator: "\n"))")
+        declaration = declaration.with(
+            \.leadingTrivia,
+            responseDocumentation(responses) + declaration.leadingTrivia,
+        )
+        return declaration
+    }
+
+    /// The doc comment listing the description of each response status code.
+    private func responseDocumentation(_ responses: [(status: String, description: String)]) -> Trivia {
+        var lines: [String] = []
+        for response in responses {
+            var descriptionLines = response.description
+                .components(separatedBy: "\n")
+                .map { $0.trimmingCharacters(in: .whitespaces) }
+            while descriptionLines.first?.isEmpty == true {
+                descriptionLines.removeFirst()
+            }
+            while descriptionLines.last?.isEmpty == true {
+                descriptionLines.removeLast()
+            }
+            guard let first = descriptionLines.first else {
+                continue
+            }
+            lines.append("- \(response.status): \(first)")
+            lines.append(contentsOf: descriptionLines.dropFirst().map { $0.isEmpty ? "" : "  \($0)" })
+        }
+        guard !lines.isEmpty else {
+            return Trivia()
+        }
+        return documentationTrivia(lines.joined(separator: "\n"))
     }
 
     private func parametersStruct(
@@ -866,6 +904,8 @@ struct EndpointMapper {
         var type: SwiftType?
         var typeText: String
         var cases: [(status: String, action: String)]
+        /// The description of each response, in status code order.
+        var responses: [(status: String, description: String)]
         var declarations: [DeclSyntax]
         var extensions: [DeclSyntax]
         var referencedSchemas: Set<String>
@@ -878,6 +918,7 @@ struct EndpointMapper {
         let hasErrorResponse = schemas["ErrorResponse"] != nil
 
         var cases: [(status: String, action: String)] = []
+        var responses: [(status: String, description: String)] = []
         var declarations: [DeclSyntax] = []
         var extensions: [DeclSyntax] = []
         var referencedSchemas: Set<String> = []
@@ -887,6 +928,7 @@ struct EndpointMapper {
         for (status, response) in operation.responses.sorted(by: {
             (Int($0.key) ?? .max) < (Int($1.key) ?? .max)
         }) {
+            responses.append((status: status, description: response.description))
             let isSuccess = Int(status).map { (200..<300).contains($0) } ?? false
             let contents = response.content ?? [:]
             let content = contents.first(where: { $0.key.contains("json") }) ?? contents.first
@@ -956,6 +998,7 @@ struct EndpointMapper {
             type: responseType,
             typeText: typeText,
             cases: cases,
+            responses: responses,
             declarations: declarations,
             extensions: extensions,
             referencedSchemas: referencedSchemas,
