@@ -19,7 +19,7 @@ jobs:
         uses: $/.github/actions/fixtures
       - name: Generate GitHub Apps token
         id: generate
-        uses: actions/create-github-app-token@v3.4.0
+        uses: actions/create-github-app-token@v3.5.0
         with:
           client-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.PRIVATE_KEY }}
