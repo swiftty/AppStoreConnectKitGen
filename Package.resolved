@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/swiftty/Forma",
       "state" : {
-        "revision" : "32284d0710a25ecee78bbf708e4c4e5580ee4419",
-        "version" : "0.3.0"
+        "revision" : "7175c37a72b69ac3d58548da441f4117b284061f",
+        "version" : "0.4.0"
       }
     },
     {
