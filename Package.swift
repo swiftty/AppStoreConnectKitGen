@@ -25,7 +25,7 @@ let package = Package(
         ),
     ],
     dependencies: [
-        .package(url: "https://github.com/swiftty/Forma", from: "0.2.0"),
+        .package(url: "https://github.com/swiftty/Forma", from: "0.3.0"),
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.8.2"),
         .package(url: "https://github.com/swiftlang/swift-syntax", from: "604.0.0"),
 
@@ -53,6 +53,7 @@ let package = Package(
                 "AppStoreConnectKitGen",
                 "OpenAPISchema",
                 .product(name: "Forma", package: "Forma"),
+                .product(name: "FormaJSON", package: "Forma"),
             ],
             resources: [
                 .copy("Fixtures")
@@ -76,6 +77,7 @@ let package = Package(
             dependencies: [
                 "OpenAPISchema",
                 .product(name: "Forma", package: "Forma"),
+                .product(name: "FormaJSON", package: "Forma"),
             ],
             resources: [
                 .copy("Fixtures")
@@ -93,6 +95,7 @@ package.targets += [
         dependencies: [
             "OpenAPISchema",
             .product(name: "Forma", package: "Forma"),
+            .product(name: "FormaJSON", package: "Forma"),
             .product(name: "ArgumentParser", package: "swift-argument-parser"),
         ],
         path: "Sources/_exec/moduleclassifier",
@@ -103,6 +106,7 @@ package.targets += [
             "AppStoreConnectKitGen",
             "OpenAPISchema",
             .product(name: "Forma", package: "Forma"),
+            .product(name: "FormaJSON", package: "Forma"),
             .product(name: "ArgumentParser", package: "swift-argument-parser"),
         ],
         path: "Sources/_exec/asckitgen",

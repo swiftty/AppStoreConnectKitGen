@@ -1,5 +1,6 @@
 import Foundation
 import Forma
+import FormaJSON
 
 /// Fetches Apple's App Store Connect API documentation hierarchy and maps
 /// OpenAPI paths to the documentation sections that contain them.
@@ -148,7 +149,7 @@ enum AppleDocumentationSections {
         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
             throw SectionError.fetchFailed(url)
         }
-        return try Forma::JSONDecoder().decode(Page.self, from: data)
+        return try FormaJSON::JSONDecoder().decode(Page.self, from: data)
     }
 }
 

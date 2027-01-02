@@ -1,5 +1,6 @@
 import Foundation
 import Forma
+import FormaJSON
 import Testing
 @testable import OpenAPISchema
 
@@ -17,7 +18,7 @@ struct OpenAPIDocumentTests {
     }
 
     private func decodeFixture() throws -> OpenAPIDocument {
-        try Forma::JSONDecoder().decode(OpenAPIDocument.self, from: fixture())
+        try FormaJSON::JSONDecoder().decode(OpenAPIDocument.self, from: fixture())
     }
 
     @Test

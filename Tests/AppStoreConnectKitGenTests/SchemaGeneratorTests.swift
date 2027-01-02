@@ -1,4 +1,5 @@
 import Forma
+import FormaJSON
 import Foundation
 import OpenAPISchema
 import Testing
@@ -46,7 +47,7 @@ struct SchemaGeneratorTests {
 
     @Test
     func importsCoreForLink() throws {
-        let document = try Forma::JSONDecoder().decode(
+        let document = try FormaJSON::JSONDecoder().decode(
             OpenAPIDocument.self,
             from: Data(
                 """
@@ -65,10 +66,10 @@ struct SchemaGeneratorTests {
                   }
                 }
                 """.utf8
-            )
+            ),
         )
         let assignments = SchemaAssignments(schemas: [
-            "Resource": SchemaAssignments.Assignment(module: "AppStoreConnectKit_Apps"),
+            "Resource": SchemaAssignments.Assignment(module: "AppStoreConnectKit_Apps")
         ])
 
         let interface = try #require(

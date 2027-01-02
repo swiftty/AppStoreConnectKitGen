@@ -1,6 +1,7 @@
 import AppStoreConnectKitGen
 import ArgumentParser
 import Forma
+import FormaJSON
 import Foundation
 import OpenAPISchema
 
@@ -160,7 +161,7 @@ struct Generate: ParsableCommand {
 
 private func loadDocument(atPath path: String) throws -> OpenAPIDocument {
     let data = try Data(contentsOf: URL(filePath: path))
-    return try Forma::JSONDecoder().decode(OpenAPIDocument.self, from: data)
+    return try FormaJSON::JSONDecoder().decode(OpenAPIDocument.self, from: data)
 }
 
 /// Writes the schema files, the umbrella module and the package manifest.
