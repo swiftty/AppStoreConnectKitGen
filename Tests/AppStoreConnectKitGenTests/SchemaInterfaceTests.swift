@@ -1,5 +1,6 @@
 import Foundation
 import Forma
+import FormaJSON
 import OpenAPISchema
 import Testing
 @testable import AppStoreConnectKitGen
@@ -23,7 +24,7 @@ struct SchemaInterfaceTests {
     }
 
     private func decode(_ json: String) throws -> OpenAPIDocument {
-        try Forma::JSONDecoder().decode(OpenAPIDocument.self, from: Data(json.utf8))
+        try FormaJSON::JSONDecoder().decode(OpenAPIDocument.self, from: Data(json.utf8))
     }
 
     @Test

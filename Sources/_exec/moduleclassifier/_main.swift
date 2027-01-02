@@ -1,6 +1,7 @@
 import ArgumentParser
 import Foundation
 import Forma
+import FormaJSON
 import OpenAPISchema
 
 /// Expands a leading tilde in a path argument the way a shell would.
@@ -90,13 +91,13 @@ struct Main: AsyncParsableCommand {
         if usesStandard {
             return try Foundation::JSONDecoder().decode(OpenAPIDocument.self, from: data)
         } else {
-            return try Forma::JSONDecoder().decode(OpenAPIDocument.self, from: data)
+            return try FormaJSON::JSONDecoder().decode(OpenAPIDocument.self, from: data)
         }
     }
 
     private static func readSections(fromPath path: String) throws -> AppleDocumentationSections.Sections {
         let data = try Data(contentsOf: URL(filePath: path))
-        return try Forma::JSONDecoder().decode(AppleDocumentationSections.Sections.self, from: data)
+        return try FormaJSON::JSONDecoder().decode(AppleDocumentationSections.Sections.self, from: data)
     }
 
     private static func writeSections(_ sections: AppleDocumentationSections.Sections, toPath path: String) throws {
@@ -105,7 +106,7 @@ struct Main: AsyncParsableCommand {
             at: url.deletingLastPathComponent(),
             withIntermediateDirectories: true,
         )
-        var encoder = Forma::JSONEncoder()
+        var encoder = FormaJSON::JSONEncoder()
         encoder.options.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         try encoder.encode(sections).write(to: url)
     }

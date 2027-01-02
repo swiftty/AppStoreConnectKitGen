@@ -1,6 +1,7 @@
 import Foundation
 import OpenAPISchema
 import Forma
+import FormaJSON
 
 /// Assigns OpenAPI paths to modules using Apple documentation sections as the
 /// primary signal.
@@ -60,18 +61,18 @@ enum PathClassification {
     // MARK: - Loading
 
     static func readTaxonomy(fromPath path: String) throws -> Taxonomy {
-        try Forma::JSONDecoder().decode(Taxonomy.self, from: Data(contentsOf: URL(filePath: path)))
+        try FormaJSON::JSONDecoder().decode(Taxonomy.self, from: Data(contentsOf: URL(filePath: path)))
     }
 
     static func readOverrides(fromPath path: String) throws -> Overrides {
-        try Forma::JSONDecoder().decode(Overrides.self, from: Data(contentsOf: URL(filePath: path)))
+        try FormaJSON::JSONDecoder().decode(Overrides.self, from: Data(contentsOf: URL(filePath: path)))
     }
 
     static func readResult(fromPath path: String) throws -> Result {
         guard FileManager.default.fileExists(atPath: path) else {
             throw ClassificationError.missingBaseline(path)
         }
-        return try Forma::JSONDecoder().decode(Result.self, from: Data(contentsOf: URL(filePath: path)))
+        return try FormaJSON::JSONDecoder().decode(Result.self, from: Data(contentsOf: URL(filePath: path)))
     }
 
     static func write(_ result: Result, toPath path: String) throws {
@@ -80,7 +81,7 @@ enum PathClassification {
             at: url.deletingLastPathComponent(),
             withIntermediateDirectories: true,
         )
-        var encoder = Forma::JSONEncoder()
+        var encoder = FormaJSON::JSONEncoder()
         encoder.options.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         try encoder.encode(result).write(to: url)
     }

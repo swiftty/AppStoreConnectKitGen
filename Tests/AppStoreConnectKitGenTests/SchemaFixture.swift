@@ -1,4 +1,5 @@
 import Forma
+import FormaJSON
 import Foundation
 import OpenAPISchema
 
@@ -11,7 +12,7 @@ import OpenAPISchema
 enum SchemaFixture {
     static func document() -> OpenAPIDocument {
         do {
-            return try Forma::JSONDecoder().decode(OpenAPIDocument.self, from: try data())
+            return try FormaJSON::JSONDecoder().decode(OpenAPIDocument.self, from: try data())
         } catch {
             fatalError("invalid fixture: \(error)")
         }
